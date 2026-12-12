@@ -11,18 +11,18 @@ RUN go mod download
 
 COPY . .
 
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o app ./src/cmd
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/service ./src/cmd
 
-FROM alpine:3.20
+FROM alpine:latest
 
 RUN apk add --no-cache ca-certificates tzdata
 
 WORKDIR /app
 
-COPY --from=builder /app/app .
+COPY --from=builder /app/service ./service
 
 ENV GIN_MODE=release
 
 EXPOSE 8081
 
-CMD ["./app"]
+CMD ["./service"]

@@ -35,7 +35,7 @@ func Run(cfg *config.Config) {
 	srv := infra.NewServer().
 		Host(cfg.Server.Host).
 		Port(cfg.Server.Port).
-		RouteGroup("/", router.NewRouter(db.Pool()).Register).
+		RouteGroup("/avdex-core-api", router.NewRouter(db.Pool()).Register).
 		Build()
 
 	go func() {
