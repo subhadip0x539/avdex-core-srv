@@ -156,7 +156,14 @@ func NewCondition(alias string, sort Sort, filters []Filter) (string, []any, err
 			return "", nil, fmt.Errorf("unsupported filter operator: %s", filter.Operator)
 		}
 
-		args = append(args, filter.Values[0])
+		value := filter.Values[0]
+		if filter.Operator == OperatorLike {
+			if text, ok := value.(string); ok {
+				value = "%" + text + "%"
+			}
+		}
+
+		args = append(args, value)
 
 		conditions = append(conditions,
 			fmt.Sprintf("%s %s $%d", field, operator, len(args)),

@@ -6,6 +6,5 @@ CREATE TABLE IF NOT EXISTS dexs (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT pk_dexs PRIMARY KEY (id),
-
     CONSTRAINT uq_dexs_name UNIQUE (name)
 );

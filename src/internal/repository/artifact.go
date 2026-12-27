@@ -63,6 +63,7 @@ func (r *ArtifactRepository) GetArtifact(ctx context.Context, id string) (*domai
 
 func (r *ArtifactRepository) GetArtifacts(ctx context.Context, query *domain.Query) ([]*domain.Artifact, *domain.Error) {
 	condition, args, err := domain.NewCondition("a", query.Sort, query.Filters)
+
 	if err != nil {
 		return nil, domain.NewInternalServerError(err)
 	}
