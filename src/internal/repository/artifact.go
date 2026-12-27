@@ -54,28 +54,6 @@ func (r *ArtifactRepository) GetArtifact(ctx context.Context, id string) (*domai
 		return nil, domain.NewInternalServerError(err)
 	}
 
-	rows, err := r.pool.Query(ctx, `
-        SELECT id, name, url
-        FROM artifact_sites
-        WHERE artifact_id = $1
-    `, id)
-	if err != nil {
-		return nil, domain.NewInternalServerError(err)
-	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var s domain.Site
-		if err := rows.Scan(&s.ID, &s.Name, &s.URL); err != nil {
-			return nil, domain.NewInternalServerError(err)
-		}
-
-		a.Sites = append(a.Sites, s)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, domain.NewInternalServerError(err)
-	}
-
 	if err := json.Unmarshal(e, &a.Extra); err != nil {
 		return nil, domain.NewInternalServerError(err)
 	}
@@ -100,7 +78,7 @@ func (r *ArtifactRepository) GetArtifacts(ctx context.Context, query *domain.Que
 	}
 	defer rows.Close()
 
-	amap, ids := map[string]*domain.Artifact{}, []string{}
+	artifacts := []*domain.Artifact{}
 
 	for rows.Next() {
 		a, e := &domain.Artifact{}, []byte{}
@@ -122,40 +100,11 @@ func (r *ArtifactRepository) GetArtifacts(ctx context.Context, query *domain.Que
 			return nil, domain.NewInternalServerError(err)
 		}
 
-		amap[a.ID] = a
-		ids = append(ids, a.ID)
+		artifacts = append(artifacts, a)
 	}
 
-	srows, err := r.pool.Query(ctx, `
-        SELECT id, name, artifact_id, url
-        FROM artifact_sites
-        WHERE artifact_id = ANY($1)
-    `, ids)
-	if err != nil {
+	if err := rows.Err(); err != nil {
 		return nil, domain.NewInternalServerError(err)
-	}
-	defer srows.Close()
-
-	for srows.Next() {
-		var id string
-		var s domain.Site
-
-		if err := srows.Scan(&id, &s.ID, &s.Name, &s.URL); err != nil {
-			return nil, domain.NewInternalServerError(err)
-		}
-
-		if a, ok := amap[id]; ok {
-			a.Sites = append(a.Sites, s)
-		}
-	}
-
-	if err := srows.Err(); err != nil {
-		return nil, domain.NewInternalServerError(err)
-	}
-
-	artifacts := make([]*domain.Artifact, 0, len(ids))
-	for _, id := range ids {
-		artifacts = append(artifacts, amap[id])
 	}
 
 	return artifacts, nil
@@ -204,41 +153,4 @@ func (r *ArtifactRepository) CreateArtifact(ctx context.Context, artifact domain
 	}
 
 	return &a, nil
-}
-
-func (r *ArtifactRepository) CreateArtifactSites(ctx context.Context, artifactID string, sites []domain.Site) ([]domain.Site, *domain.Error) {
-	created := make([]domain.Site, 0, len(sites))
-
-	for _, site := range sites {
-		id := uuid.NewString()
-
-		var s domain.Site
-
-		err := r.pool.QueryRow(ctx, `
-            INSERT INTO artifact_sites (
-                id,
-                name,
-                artifact_id,
-                url
-            )
-            VALUES ($1, $2, $3, $4)
-            RETURNING id, name, url
-        `,
-			id,
-			site.Name,
-			artifactID,
-			site.URL,
-		).Scan(
-			&s.ID,
-			&s.Name,
-			&s.URL,
-		)
-		if err != nil {
-			return nil, domain.NewInternalServerError(err)
-		}
-
-		created = append(created, s)
-	}
-
-	return created, nil
 }

@@ -31,20 +31,10 @@ func (h *ArtifactHandler) GetArtifact(ctx *gin.Context) {
 		return
 	}
 
-	sites := []dto.Site{}
-
-	for _, s := range result.Sites {
-		sites = append(sites, dto.Site{
-			Name: s.Name,
-			URL:  s.URL,
-		})
-	}
-
 	artifact := dto.GetArtifactResponse{
 		ID:        result.ID,
 		Name:      result.Name,
 		Image:     result.Image,
-		Sites:     sites,
 		Reference: result.Reference,
 		DexID:     result.Dex.ID,
 		Extra:     result.Extra,
@@ -70,20 +60,10 @@ func (h *ArtifactHandler) GetArtifacts(ctx *gin.Context) {
 	artifacts := dto.GetArtifactsResponse{}
 
 	for _, r := range result {
-		sites := []dto.Site{}
-
-		for _, s := range r.Sites {
-			sites = append(sites, dto.Site{
-				Name: s.Name,
-				URL:  s.URL,
-			})
-		}
-
 		artifacts = append(artifacts, dto.GetArtifactResponse{
 			ID:        r.ID,
 			Name:      r.Name,
 			Image:     r.Image,
-			Sites:     sites,
 			Reference: r.Reference,
 			DexID:     r.Dex.ID,
 			Extra:     r.Extra,

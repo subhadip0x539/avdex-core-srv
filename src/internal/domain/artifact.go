@@ -8,6 +8,5 @@ type Artifact struct {
 	Image     string
 	Reference string
 	Dex       Dex
-	Sites     []Site
 	Extra     Extra
 }

@@ -53,20 +53,5 @@ func (s *ArtifactService) CreateArtifact(ctx context.Context, payload dto.Create
 		return nil, err
 	}
 
-	sites := make([]domain.Site, len(payload.Sites))
-
-	for i, site := range payload.Sites {
-		sites[i] = domain.Site{
-			Name: site.Name,
-			URL:  site.URL,
-		}
-	}
-
-	rs, err := s.repo.CreateArtifactSites(ctx, result.ID, sites)
-	if err != nil {
-		return nil, err
-	}
-	result.Sites = rs
-
 	return result, nil
 }
